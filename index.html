@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cognito Capital — AI Automation Workflow Demo</title>
+<meta name="description" content="See how Cognito Capital's automation software turns incoming documents into structured CRM data automatically.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --ground: #0b0c0e;
+    --surface: #131519;
+    --raised: #1b1e24;
+    --ink: #f1f2f4;
+    --muted: #a2a9b4;
+    --faint: #8b929c;
+    --line: rgba(255,255,255,0.11);
+    --line-strong: rgba(255,255,255,0.2);
+    --blue: #6c9bf5;
+    --blue-bright: #8fb4f8;
+    --gold: #e3c565;
+    --success: #4ade80;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    background: var(--ground);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .wordmark .sphere {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #c0d4f0 0%, var(--blue) 40%, #3a5a8a 80%, #1a2a40 100%);
+    box-shadow: 0 0 12px rgba(108,155,245,0.3);
+  }
+  nav .nav-link {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+  nav .nav-link:hover { color: var(--ink); }
+
+  /* Header */
+  header { padding: 48px 0 32px; }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-size: 42px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    max-width: 640px;
+  }
+  header .sub {
+    color: var(--muted);
+    font-size: 18px;
+    margin-top: 16px;
+    max-width: 540px;
+    line-height: 1.5;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0 24px;
+  }
+  .btn {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 9px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn:hover { border-color: var(--line-strong); background: var(--raised); }
+  .btn.primary {
+    background: var(--blue);
+    color: #0b0c0e;
+    border-color: var(--blue);
+    font-weight: 600;
+  }
+  .btn.primary:hover { background: var(--blue-bright); border-color: var(--blue-bright); }
+  .btn .icon { font-size: 12px; }
+  .auto-toggle {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .toggle-switch {
+    width: 36px; height: 20px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: all 0.2s;
+  }
+  .toggle-switch.on { background: rgba(108,155,245,0.25); border-color: var(--blue); }
+  .toggle-switch.on::after { left: 18px; background: var(--blue); }
+
+  /* Progress */
+  .progress-track {
+    height: 3px;
+    background: var(--surface);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--blue);
+    width: 0%;
+    transition: width 0.4s ease;
+    border-radius: 999px;
+  }
+
+  /* Pipeline */
+  .pipeline {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 820px) { .pipeline { grid-template-columns: 1fr; } }
+
+  .stage {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .stage.active {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 1px rgba(108,155,245,0.15), 0 8px 30px rgba(108,155,245,0.06);
+  }
+  .stage.done { border-color: rgba(74,222,128,0.3); }
+
+  .stage-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .stage-num {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--faint);
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .stage.active .stage-num { color: var(--blue); border-color: var(--blue); }
+  .stage.done .stage-num { color: var(--success); border-color: rgba(74,222,128,0.4); }
+
+  .stage-title {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .stage-desc {
+    color: var(--faint);
+    font-size: 13px;
+    margin-bottom: 20px;
+    margin-left: 36px;
+  }
+
+  /* Intake */
+  .intake-zone {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .intake-empty {
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-sm);
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--faint);
+    font-size: 13px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .intake-empty .formats {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--faint);
+    letter-spacing: 0.05em;
+  }
+  .doc-card {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideUp 0.35s ease;
+  }
+  .doc-icon {
+    width: 32px; height: 40px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--blue);
+  }
+  .doc-meta { flex-grow: 1; min-width: 0; }
+  .doc-name {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .doc-sub {
+    font-size: 11px;
+    color: var(--faint);
+    font-family: 'Geist Mono', monospace;
+    margin-top: 2px;
+  }
+  .doc-check {
+    color: var(--success);
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scanPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Extraction */
+  .extract-list { flex-grow: 1; }
+  .field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    animation: slideUp 0.3s ease;
+    gap: 12px;
+  }
+  .field-row:last-child { border-bottom: none; }
+  .field-label {
+    color: var(--faint);
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .field-value {
+    font-size: 13px;
+    font-weight: 500;
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .field-value.scanning {
+    color: var(--gold);
+    animation: scanPulse 0.7s infinite;
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+  }
+  .field-value.extracted { color: var(--ink); }
+  .field-value .gold { color: var(--gold); }
+
+  /* CRM Output */
+  .crm-box {
+    flex-grow: 1;
+    background: var(--ground);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow: auto;
+    white-space: pre;
+    color: var(--muted);
+  }
+  .crm-box .j-key { color: var(--blue); }
+  .crm-box .j-val { color: var(--gold); }
+  .crm-box .j-punct { color: var(--faint); }
+  .crm-box .j-brace { color: var(--muted); }
+  .crm-box .placeholder { color: var(--faint); font-style: italic; }
+
+  /* Log */
+  .log-panel {
+    margin-top: 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .log-head {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .log-head .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: scanPulse 2s infinite;
+  }
+  .log-content {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    max-height: 160px;
+    overflow-y: auto;
+  }
+  .log-content::-webkit-scrollbar { width: 4px; }
+  .log-content::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
+  .log-line .ts { color: var(--faint); }
+  .log-line .ok { color: var(--success); }
+  .log-line .info { color: var(--blue-bright); }
+  .log-line .dim { color: var(--muted); }
+
+  /* CTA */
+  .cta {
+    margin: 56px 0 48px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 40px;
+    text-align: left;
+  }
+  .cta h2 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .cta p {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 480px;
+    margin-bottom: 24px;
+  }
+  .cta-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 32px 0;
+    color: var(--faint);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+
+  @media (max-width: 640px) {
+    header h1 { font-size: 32px; }
+    .cta { padding: 28px; }
+    .cta h2 { font-size: 22px; }
+    .stage { min-height: 340px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wordmark">
+    <div class="sphere"></div>
+    <span>Cognito Capital</span>
+  </div>
+  <a href="https://cognitocapital.ie" class="nav-link">cognitocapital.ie</a>
+</nav>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Live Workflow Demo</div>
+  <h1>From document to CRM, without anyone typing it in.</h1>
+  <p class="sub">Watch incoming documents get read, understood, and turned into structured data your business can act on. This runs automatically. No manual data entry, no copy-paste, no missed details.</p>
+</header>
+
+<div class="controls">
+  <button class="btn primary" onclick="runCycle()" id="runBtn">
+    <span class="icon">▶</span> Run demo
+  </button>
+  <button class="btn" onclick="resetAll()">Reset</button>
+  <div class="auto-toggle">
+    <span>Auto-run</span>
+    <div class="toggle-switch on" id="autoToggle" onclick="toggleAuto()"></div>
+  </div>
+</div>
+
+<div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+
+<div class="pipeline">
+  <!-- Stage 1 -->
+  <div class="stage" id="stage1">
+    <div class="stage-head">
+      <div class="stage-num">1</div>
+      <div class="stage-title">Document intake</div>
+    </div>
+    <div class="stage-desc">Email, upload, or API</div>
+    <div class="intake-zone" id="intakeZone">
+      <div class="intake-empty">
+        <div>Waiting for incoming documents</div>
+        <div class="formats">PDF · DOCX · EMAIL · IMAGE</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 2 -->
+  <div class="stage" id="stage2">
+    <div class="stage-head">
+      <div class="stage-num">2</div>
+      <div class="stage-title">AI extraction</div>
+    </div>
+    <div class="stage-desc">Reads and identifies key fields</div>
+    <div class="extract-list" id="extractZone">
+      <div class="field-row">
+        <span class="field-label">Status</span>
+        <span class="field-value" style="color:var(--faint)">Idle</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 3 -->
+  <div class="stage" id="stage3">
+    <div class="stage-head">
+      <div class="stage-num">3</div>
+      <div class="stage-title">CRM-ready output</div>
+    </div>
+    <div class="stage-desc">Structured data, ready to push</div>
+    <div class="crm-box" id="crmZone"><span class="placeholder">// Output appears here</span></div>
+  </div>
+</div>
+
+<div class="log-panel">
+  <div class="log-head"><div class="dot"></div> System log</div>
+  <div class="log-content" id="logZone"></div>
+</div>
+
+<div class="cta">
+  <h2>This is what we're building.</h2>
+  <p>The full system connects to your email, your documents, and your CRM. It runs in the background, so your team stops typing and starts acting. It's in development now. Get a call to see how it fits your business.</p>
+  <div class="cta-actions">
+    <a href="https://cognitocapital.ie#contact" class="btn primary">Book a call</a>
+    <a href="https://cognitocapital.ie" class="btn">Learn more</a>
+  </div>
+</div>
+
+<footer>
+  <span>Cognito Capital — automation software services</span>
+  <span><a href="https://cognitocapital.ie">cognitocapital.ie</a></span>
+</footer>
+
+</div>
+
+<script>
+const samples = [
+  {
+    name: " enquiry_email.txt",
+    type: "EMAIL",
+    size: "4 KB",
+    icon: "EML",
+    fields: {
+      "Source": "Email enquiry",
+      "Customer name": "Aoife Murphy",
+      "Phone": "087 123 4567",
+      "Service needed": "Boiler service",
+      "Location": "Naas, Co. Kildare",
+      "Urgency": "This week",
+      "Preferred time": "Morning"
+    },
+    crmRecord: {
+      record_type: "lead",
+      source: "email_enquiry",
+      customer_name: "Aoife Murphy",
+      phone: "087 123 4567",
+      service: "Boiler service",
+      location: "Naas, Co. Kildare",
+      priority: "high",
+      preferred_time: "morning",
+      status: "new"
+    }
+  },
+  {
+    name: " supplier_invoice.pdf",
+    type: "PDF",
+    size: "248 KB",
+    icon: "PDF",
+    fields: {
+      "Source": "PDF invoice",
+      "Vendor": "Wexford Building Supplies",
+      "Invoice no.": "INV-2024-0892",
+      "Amount": "€847.50",
+      "Due date": "2024-12-30",
+      "Line items": "4 items",
+      "VAT": "€141.25"
+    },
+    crmRecord: {
+      record_type: "invoice",
+      source: "pdf_upload",
+      vendor: "Wexford Building Supplies",
+      invoice_number: "INV-2024-0892",
+      amount_eur: 847.50,
+      due_date: "2024-12-30",
+      line_items: 4,
+      vat_eur: 141.25,
+      status: "pending_approval"
+    }
+  },
+  {
+    name: " appointment_form.docx",
+    type: "DOCX",
+    size: "36 KB",
+    icon: "DOC",
+    fields: {
+      "Source": "Online booking form",
+      "Client name": "James O'Brien",
+      "Phone": "085 998 1122",
+      "Treatment": "Full hair colour",
+      "Preferred date": "Sat 28 Dec",
+      "Notes": "Allergy to ammonia",
+      "Referral": "Instagram"
+    },
+    crmRecord: {
+      record_type: "appointment",
+      source: "booking_form",
+      client_name: "James O'Brien",
+      phone: "085 998 1122",
+      treatment: "Full hair colour",
+      preferred_date: "2024-12-28",
+      notes: "Allergy to ammonia - use ammonia-free product",
+      referral_source: "instagram",
+      status: "confirmed"
+    }
+  },
+  {
+    name: " nct_booking_email.txt",
+    type: "EMAIL",
+    size: "3 KB",
+    icon: "EML",
+    fields: {
+      "Source": "Email enquiry",
+      "Customer name": "Sarah Walsh",
+      "Phone": "086 442 7891",
+      "Vehicle": "2018 Ford Focus",
+      "Reg number": "181-KY-1234",
+      "Service": "NCT preparation",
+      "Location": "Portlaoise"
+    },
+    crmRecord: {
+      record_type: "lead",
+      source: "email_enquiry",
+      customer_name: "Sarah Walsh",
+      phone: "086 442 7891",
+      vehicle: "2018 Ford Focus",
+      reg_number: "181-KY-1234",
+      service: "NCT preparation",
+      location: "Portlaoise",
+      status: "new"
+    }
+  }
+];
+
+let autoRun = true;
+let running = false;
+let cycleIdx = 0;
+let timers = [];
+
+function sleep(ms) { return new Promise(r => timers.push(setTimeout(r, ms))); }
+
+function log(msg, type = 'dim') {
+  const el = document.getElementById('logZone');
+  const t = new Date().toLocaleTimeString('en-IE');
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = `<span class="ts">[${t}]</span> <span class="${type}">${msg}</span>`;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+function setStage(n) {
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById('stage' + i);
+    el.classList.remove('active', 'done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+  document.getElementById('progress').style.width = ((n - 1) / 3 * 100) + '%';
+}
+
+function resetAll() {
+  timers.forEach(t => clearTimeout(t));
+  timers = [];
+  running = false;
+  setStage(0);
+  document.getElementById('progress').style.width = '0%';
+  document.getElementById('intakeZone').innerHTML = `
+    <div class="intake-empty">
+      <div>Waiting for incoming documents</div>
+      <div class="formats">PDF · DOCX · EMAIL · IMAGE</div>
+    </div>`;
+  document.getElementById('extractZone').innerHTML = `
+    <div class="field-row">
+      <span class="field-label">Status</span>
+      <span class="field-value" style="color:var(--faint)">Idle</span>
+    </div>`;
+  document.getElementById('crmZone').innerHTML = '<span class="placeholder">// Output appears here</span>';
+  document.getElementById('logZone').innerHTML = '';
+  log('System reset. Ready.', 'info');
+}
+
+function toggleAuto() {
+  autoRun = !autoRun;
+  document.getElementById('autoToggle').classList.toggle('on', autoRun);
+  if (autoRun && !running) runCycle();
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function colorizeJson(obj) {
+  let json = JSON.stringify(obj, null, 2);
+  json = escapeHtml(json);
+  json = json.replace(/"([^"]+)":/g, '<span class="j-key">"$1"</span><span class="j-punct">:</span>');
+  json = json.replace(/: "([^"]*)"/g, '<span class="j-punct">: </span><span class="j-val">"$1"</span>');
+  json = json.replace(/: (-?[\d.]+)/g, '<span class="j-punct">: </span><span class="j-val">$1</span>');
+  json = json.replace(/([{}])/g, '<span class="j-brace">$1</span>');
+  return json;
+}
+
+async function runCycle() {
+  if (running) return;
+  running = true;
+  document.getElementById('runBtn').style.opacity = '0.6';
+
+  const doc = samples[cycleIdx % samples.length];
+  cycleIdx++;
+
+  // Reset stages
+  setStage(0);
+  document.getElementById('progress').style.width = '0%';
+  document.getElementById('extractZone').innerHTML = '';
+  document.getElementById('crmZone').innerHTML = '<span class="placeholder">// Processing...</span>';
+
+  log(`New document received: ${doc.name.trim()}`, 'info');
+
+  // Stage 1: Intake
+  setStage(1);
+  await sleep(300);
+
+  const intake = document.getElementById('intakeZone');
+  intake.innerHTML = `<div class="intake-empty" style="border-color:var(--blue);color:var(--blue)">Ingesting...</div>`;
+  await sleep(700);
+
+  intake.innerHTML = `
+    <div class="doc-card">
+      <div class="doc-icon">${doc.icon}</div>
+      <div class="doc-meta">
+        <div class="doc-name">${doc.name.trim()}</div>
+        <div class="doc-sub">${doc.type} · ${doc.size}</div>
+      </div>
+      <div class="doc-check">✓</div>
+    </div>`;
+  log(`Document ingested: ${doc.type}, ${doc.size}`, 'ok');
+  await sleep(600);
+
+  // Stage 2: Extraction
+  setStage(2);
+  log(`AI extraction started — reading document content...`, 'info');
+
+  const extractZone = document.getElementById('extractZone');
+  const entries = Object.entries(doc.fields);
+
+  for (let i = 0; i < entries.length; i++) {
+    const [label, value] = entries[i];
+    const row = document.createElement('div');
+    row.className = 'field-row';
+    const valDisplay = value.includes('€') ? `<span class="gold">${value}</span>` : value;
+    row.innerHTML = `<span class="field-label">${label}</span><span class="field-value scanning">scanning...</span>`;
+    extractZone.appendChild(row);
+
+    await sleep(300);
+    const valEl = row.querySelector('.field-value');
+    valEl.classList.remove('scanning');
+    valEl.classList.add('extracted');
+    valEl.innerHTML = valDisplay;
+    log(`  extracted: ${label} → ${value}`, 'ok');
+  }
+
+  log(`Extraction complete — ${entries.length} fields identified`, 'ok');
+  await sleep(500);
+
+  // Stage 3: CRM output
+  setStage(3);
+  log(`Structuring as CRM payload...`, 'info');
+
+  const crmZone = document.getElementById('crmZone');
+  const fullHtml = colorizeJson(doc.crmRecord);
+
+  // Typewriter reveal
+  const totalLen = fullHtml.length;
+  const steps = 25;
+  for (let i = 1; i <= steps; i++) {
+    crmZone.innerHTML = fullHtml.substring(0, Math.floor((i / steps) * totalLen));
+    await sleep(35);
+  }
+  crmZone.innerHTML = fullHtml;
+
+  log(`CRM payload ready — record_type: ${doc.crmRecord.record_type}`, 'ok');
+  log(`Workflow complete. No manual action required.`, 'info');
+
+  // Finish
+  setStage(4);
+  document.getElementById('progress').style.width = '100%';
+  running = false;
+  document.getElementById('runBtn').style.opacity = '1';
+
+  if (autoRun) {
+    await sleep(4000);
+    if (autoRun && !running) runCycle();
+  }
+}
+
+// Boot
+log('Cognito Capital automation engine initialised.', 'ok');
+log('Monitoring: email · cloud storage · API gateway', 'info');
+log('Auto-run enabled. Starting first workflow...', 'info');
+timers.push(setTimeout(() => runCycle(), 1800));
+</script>
+
+</body>
+</html>
